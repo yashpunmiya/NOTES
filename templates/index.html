@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Notes Organizer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px 0;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 1em;
+            color: #718096;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid #e2e8f0;
+        }
+
+        .card h2 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 300px;
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            resize: vertical;
+            transition: all 0.2s;
+            line-height: 1.6;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #4299e1;
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.1);
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 15px;
+            font-weight: 500;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-organize {
+            flex: 1;
+            background: #2b6cb0;
+            color: white;
+        }
+
+        .btn-organize:hover {
+            background: #2c5282;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(43, 108, 176, 0.3);
+        }
+
+        .btn-organize:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-clear {
+            background: #edf2f7;
+            color: #4a5568;
+        }
+
+        .btn-clear:hover {
+            background: #e2e8f0;
+        }
+
+        .todo-list {
+            min-height: 300px;
+        }
+
+        .todo-item {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: start;
+            gap: 12px;
+        }
+
+        .todo-item:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border-color: #cbd5e0;
+        }
+
+        .todo-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #cbd5e0;
+            border-radius: 4px;
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .todo-checkbox:checked {
+            background: #48bb78;
+            border-color: #48bb78;
+        }
+
+        .todo-content {
+            flex: 1;
+        }
+
+        .todo-text {
+            color: #2d3748;
+            line-height: 1.6;
+            font-size: 15px;
+            white-space: normal;
+            word-wrap: break-word;
+        }
+
+        .todo-text strong {
+            font-weight: 700;
+            color: #1a202c;
+        }
+
+        .todo-heading {
+            margin: 12px 0 6px 0;
+            font-weight: 700;
+            color: #1a202c;
+            font-size: 15px;
+        }
+
+        .todo-text .todo-point {
+            display: block;
+            padding-left: 16px;
+            margin: 4px 0;
+            position: relative;
+            color: #4a5568;
+        }
+
+        .todo-text .todo-point:before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+            color: #4299e1;
+        }
+
+        .todo-delete {
+            background: none;
+            border: none;
+            color: #e53e3e;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 18px;
+            opacity: 0;
+            transition: all 0.2s;
+        }
+
+        .todo-item:hover .todo-delete {
+            opacity: 1;
+        }
+
+        .todo-delete:hover {
+            background: #fff5f5;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #a0aec0;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #e2e8f0;
+            border-top: 3px solid #4299e1;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #fff5f5;
+            border-left: 4px solid #e53e3e;
+            padding: 16px;
+            border-radius: 8px;
+            color: #c53030;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .examples {
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .examples h3 {
+            color: #4a5568;
+            margin-bottom: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .example-btn {
+            display: inline-block;
+            margin: 6px 6px 6px 0;
+            padding: 8px 16px;
+            background: #edf2f7;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+            color: #4a5568;
+        }
+
+        .example-btn:hover {
+            background: #2b6cb0;
+            color: white;
+            border-color: #2b6cb0;
+        }
+
+        .stats {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .stat-item {
+            flex: 1;
+            text-align: center;
+        }
+
+        .stat-item .label {
+            font-size: 12px;
+            color: #a0aec0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .stat-item .value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        @media (max-width: 768px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Smart Notes Organizer</h1>
+            <p>Transform messy notes into organized todos</p>
+        </div>
+
+        <div class="main-layout">
+            <!-- Left Panel - Input -->
+            <div class="card">
+                <div class="error" id="errorBox"></div>
+                
+                <h2>📝 Unorganized Notes</h2>
+                <textarea 
+                    id="inputText" 
+                    placeholder="Type or paste your messy notes here...&#10;&#10;Example: meeting tomorrow 3pm discuss project timeline ask about budget prepare slides buy groceries milk eggs bread"
+                ></textarea>
+
+                <div class="btn-container">
+                    <button class="btn-organize" id="organizeBtn" onclick="organizeNotes()">
+                        Organize Notes
+                    </button>
+                    <button class="btn-clear" onclick="clearAll()">
+                        Clear
+                    </button>
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Organizing your notes...</p>
+                </div>
+
+                <div class="examples">
+                    <h3>Quick Examples</h3>
+                    <span class="example-btn" onclick="setExample('meeting tomorrow 3pm discuss project timeline ask about budget prepare slides')">Meeting</span>
+                    <span class="example-btn" onclick="setExample('buy eggs milk bread call dentist finish homework water plants')">Errands</span>
+                    <span class="example-btn" onclick="setExample('learn python practice coding read documentation build project deploy app')">Learning</span>
+                    <span class="example-btn" onclick="setExample('gym 6am breakfast oats email boss review code fix bugs deploy update')">Daily Tasks</span>
+                </div>
+            </div>
+
+            <!-- Right Panel - Todos -->
+            <div class="card">
+                <h2>✓ Organized Todos</h2>
+                <div class="todo-list" id="todoList">
+                    <div class="empty-state">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                        </svg>
+                        <p>Your organized todos will appear here</p>
+                    </div>
+                </div>
+
+                <div class="stats" id="stats" style="display: none;">
+                    <div class="stat-item">
+                        <div class="label">Total</div>
+                        <div class="value" id="totalCount">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="label">Active</div>
+                        <div class="value" id="activeCount">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="label">Done</div>
+                        <div class="value" id="doneCount">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let todos = JSON.parse(localStorage.getItem('todos') || '[]');
+        renderTodos();
+
+        async function organizeNotes() {
+            const inputText = document.getElementById('inputText').value.trim();
+            const organizeBtn = document.getElementById('organizeBtn');
+            const loading = document.getElementById('loading');
+            const errorBox = document.getElementById('errorBox');
+
+            errorBox.classList.remove('show');
+
+            if (!inputText) {
+                showError('Please enter some text to organize');
+                return;
+            }
+
+            loading.classList.add('show');
+            organizeBtn.disabled = true;
+
+            try {
+                const response = await fetch('/organize', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ text: inputText })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    addTodosFromOrganizedText(data.organized);
+                    document.getElementById('inputText').value = '';
+                } else {
+                    showError(data.error || 'Failed to organize notes');
+                }
+            } catch (error) {
+                showError('Network error: ' + error.message);
+            } finally {
+                loading.classList.remove('show');
+                organizeBtn.disabled = false;
+            }
+        }
+
+        function addTodosFromOrganizedText(text) {
+            // Add the entire organized text as a single formatted todo item
+            let formattedText = text;
+            
+            // Convert line breaks to proper HTML formatting
+            formattedText = formattedText.split('\n').map(line => {
+                line = line.trim();
+                if (!line) return '';
+                
+                // Format lines with bullets
+                if (line.startsWith('•')) {
+                    return `<div class="todo-point">${line.substring(1).trim()}</div>`;
+                }
+                // Bold headings (lines that end with colon)
+                if (line.endsWith(':')) {
+                    return `<div class="todo-heading"><strong>${line}</strong></div>`;
+                }
+                return `<div>${line}</div>`;
+            }).join('');
+
+            todos.push({
+                id: Date.now() + Math.random(),
+                text: formattedText,
+                completed: false,
+                isGrouped: true
+            });
+
+            saveTodos();
+            renderTodos();
+        }
+
+        function renderTodos() {
+            const todoList = document.getElementById('todoList');
+            const stats = document.getElementById('stats');
+
+            if (todos.length === 0) {
+                todoList.innerHTML = `
+                    <div class="empty-state">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                        </svg>
+                        <p>Your organized todos will appear here</p>
+                    </div>`;
+                stats.style.display = 'none';
+                return;
+            }
+
+            todoList.innerHTML = todos.map(todo => `
+                <div class="todo-item ${todo.completed ? 'completed' : ''}">
+                    <input type="checkbox" 
+                           class="todo-checkbox" 
+                           ${todo.completed ? 'checked' : ''} 
+                           onchange="toggleTodo(${todo.id})">
+                    <div class="todo-content">
+                        <div class="todo-text">${todo.text}</div>
+                    </div>
+                    <button class="todo-delete" onclick="deleteTodo(${todo.id})">×</button>
+                </div>
+            `).join('');
+
+            updateStats();
+            stats.style.display = 'flex';
+        }
+
+        function toggleTodo(id) {
+            const todo = todos.find(t => t.id === id);
+            if (todo) {
+                todo.completed = !todo.completed;
+                saveTodos();
+                renderTodos();
+            }
+        }
+
+        function deleteTodo(id) {
+            todos = todos.filter(t => t.id !== id);
+            saveTodos();
+            renderTodos();
+        }
+
+        function saveTodos() {
+            localStorage.setItem('todos', JSON.stringify(todos));
+        }
+
+        function updateStats() {
+            const total = todos.length;
+            const done = todos.filter(t => t.completed).length;
+            const active = total - done;
+
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('activeCount').textContent = active;
+            document.getElementById('doneCount').textContent = done;
+        }
+
+        function showError(message) {
+            const errorBox = document.getElementById('errorBox');
+            errorBox.textContent = '⚠️ ' + message;
+            errorBox.classList.add('show');
+        }
+
+        function clearAll() {
+            if (confirm('Clear all todos?')) {
+                todos = [];
+                saveTodos();
+                renderTodos();
+            }
+            document.getElementById('inputText').value = '';
+            document.getElementById('errorBox').classList.remove('show');
+        }
+
+        function setExample(text) {
+            document.getElementById('inputText').value = text;
+            document.getElementById('inputText').focus();
+        }
+
+        document.getElementById('inputText').addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter') {
+                organizeNotes();
+            }
+        });
+    </script>
+</body>
+</html>
